@@ -141,8 +141,8 @@
                     <i class="fas fa-envelope-open add-color"></i>
                     <div class="div">
                       <span>Mail Me</span>
-                      <a href="mailto:alifurrahman1999@gmail.com"
-                        >alifurrahman1999@gmail.com</a
+                      <a href="mailto:alifurcoder@gmail.com"
+                        >alifurcoder@gmail.com</a
                       >
                     </div>
                   </li>
@@ -159,23 +159,33 @@
             <div class="social_link">
               <ul>
                 <li>
-                  <a href="#">
-                    <i class="fab fa-facebook-f"></i>
+                  <a href="https://github.com/alifur-rahman" target="_blank" rel="noopener">
+                    <i class="fab fa-github"></i>
                   </a>
                 </li>
                 <li>
-                  <a href="#">
-                    <i class="fab fa-twitter"></i>
+                  <a href="https://linkedin.com/in/alifur-rahman-l" target="_blank" rel="noopener">
+                    <i class="fab fa-linkedin-in"></i>
                   </a>
                 </li>
                 <li>
-                  <a href="#">
-                    <i class="fab fa-youtube"></i>
+                  <a href="mailto:alifurcoder@gmail.com">
+                    <i class="fas fa-envelope"></i>
                   </a>
                 </li>
                 <li>
-                  <a href="#">
-                    <i class="fab fa-dribbble"></i>
+                  <a href="tel:+8801733061986">
+                    <i class="fas fa-phone"></i>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://wa.me/8801733061986?text=Hello%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20discuss%20a%20project."
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="WhatsApp"
+                  >
+                    <i class="fab fa-whatsapp"></i>
                   </a>
                 </li>
               </ul>
@@ -327,10 +337,13 @@
     <script>
       $("#contact_form").on("submit", function (event) {
         event.preventDefault();
-        var name = $("#name").val();
-        var email = $("#email").val();
-        var subjectInput = $("#subject").val();
-        var message = $("#massage").val();
+        var form = this;
+        var name = $("#name").val().trim();
+        var email = $("#email").val().trim();
+        var subjectInput = $("#subject").val().trim();
+        var message = $("#massage").val().trim();
+        var messageBox = $("#messageBox");
+        var submitButton = $("#submit");
 
         if (
           name.length === 0 ||
@@ -338,39 +351,50 @@
           subjectInput.length === 0 ||
           message.length === 0
         ) {
-          $("#messageBox").text("All fields are required!");
-          $("#messageBox").addClass("text-danger");
-        } else {
-          // Clear any previous messages
-          // $("#success_msg").text("Sending...");
-          // $(".success_msg").addClass("bg-info");
-          // $(".success_msg").removeClass("bg-danger");
-          // $(".success_msg").removeClass("bg-success");
-          $("#messageBox").text("Sending...");
-          $("#messageBox").addClass("text-info");
-          $("#messageBox").removeClass("text-danger");
-
-          const emailContent = `Subject: ${subjectInput} Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
-
-          Email.send({
-            SecureToken: "d995f864-f905-4134-9504-f817cc9a47d9",
-            To: "alifurrahman1999@gmail.com",
-            From: "alifurrahman1999@gmail.com",
-            Subject: subjectInput,
-            Body: emailContent,
-          }).then((message) => {
-            if (message) {
-              $("#messageBox").text("Message Send Success");
-              $("#messageBox").addClass("text-success");
-              $("#messageBox").removeClass("text-info");
-
-              // $("#success_msg").text("Send Again");
-              // $(".success_msg").removeClass("bg-info");
-              // $(".success_msg").addClass("bg-success");
-              this.reset();
-            }
-          });
+          messageBox.text("All fields are required!");
+          messageBox.addClass("text-danger").removeClass("text-info text-success");
+          return;
         }
+
+        if (!window.Email || typeof window.Email.send !== "function") {
+          console.error("Email sending is unavailable because the SMTPJS library did not load.");
+          messageBox.text("Email sending is unavailable right now. Please contact me on WhatsApp.");
+          messageBox.addClass("text-danger").removeClass("text-info text-success");
+          return;
+        }
+
+        var emailContent = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+        messageBox.text("Sending...");
+        messageBox.addClass("text-info").removeClass("text-danger text-success");
+        submitButton.prop("disabled", true);
+
+        Promise.resolve()
+          .then(function () {
+            return window.Email.send({
+              SecureToken: "d995f864-f905-4134-9504-f817cc9a47d9",
+              To: "alifurcoder@gmail.com",
+              From: "alifurrahman1999@gmail.com",
+              Subject: subjectInput,
+              Body: emailContent,
+            });
+          })
+          .then(function (response) {
+            if (response !== "OK") {
+              throw new Error(response || "The email service rejected the message.");
+            }
+
+            messageBox.text("Message sent successfully.");
+            messageBox.addClass("text-success").removeClass("text-info text-danger");
+            form.reset();
+          })
+          .catch(function (error) {
+            console.error("Email sending failed:", error);
+            messageBox.text("Email could not be sent. Please try WhatsApp or email me directly.");
+            messageBox.addClass("text-danger").removeClass("text-info text-success");
+          })
+          .finally(function () {
+            submitButton.prop("disabled", false);
+          });
       });
     </script>
   </body>
