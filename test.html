@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Streak</title>
+</head>
+<body>
+    <div class="col-lg-6 col-md-12">
+        <!-- GitHub Area -->
+        <div class="github_start_area" id="githubArea" style="display: none;">
+            <div class="info_title">
+                <h3>Current github activity</h3>
+            </div>
+            <div class="github_card">
+                <a href="https://github.com/alifur-rahman" target="_blank">
+                    <img id="githubStatsImage" alt="GitHub Stats" />
+                </a>
+            </div>
+        </div>
+        
+        <!-- Experience Area -->
+        <div class="information_right_area" id="experienceArea" style="display: none;">
+            <div class="row">
+                <div class="col-6">
+                    <div class="single_infR">
+                        <h4 class="add-color">5</h4>
+                        <p>years of <br>experience</p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="single_infR with_margin">
+                        <h4 class="add-color">99</h4>
+                        <p>completed <br>projects</p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="single_infR">
+                        <h4 class="add-color">81</h4>
+                        <p>Happy <br>customers</p>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="single_infR">
+                        <h4 class="add-color">4</h4>
+                        <p>Worked <br>Companies</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Loading -->
+        <div id="loadingMsg">
+            Loading GitHub stats...
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // List of GitHub stats endpoints to try (in order)
+        const githubEndpoints = [
+            "https://github-readme-stats.vercel.app/api?username=alifur-rahman&show_icons=true&theme=dark&hide_border=true",
+            "https://streak-stats.demolab.com/?user=alifur-rahman&theme=dark&hide_border=true",
+            "https://github-readme-stats.vercel.app/api/top-langs/?username=alifur-rahman&layout=compact&theme=dark",
+            "https://github-profile-trophy.vercel.app/?username=alifur-rahman&theme=dark&no-frame=true&margin-w=5"
+        ];
+        
+        const loadingMsg = document.getElementById('loadingMsg');
+        const githubArea = document.getElementById('githubArea');
+        const experienceArea = document.getElementById('experienceArea');
+        const githubImage = document.getElementById('githubStatsImage');
+        
+        let currentEndpointIndex = 0;
+        
+        // Try to load GitHub stats
+        tryLoadGitHubStats();
+        
+        function tryLoadGitHubStats() {
+            if (currentEndpointIndex >= githubEndpoints.length) {
+                // All endpoints failed, show experience area
+                showExperienceArea();
+                return;
+            }
+            
+            const endpoint = githubEndpoints[currentEndpointIndex];
+            loadingMsg.innerHTML = `Loading GitHub stats... (${currentEndpointIndex + 1}/${githubEndpoints.length})`;
+            
+            const img = new Image();
+            
+            // Set timeout for this endpoint (3 seconds)
+            const timeoutId = setTimeout(() => {
+                currentEndpointIndex++;
+                tryLoadGitHubStats();
+            }, 3000);
+            
+            img.onload = function() {
+                clearTimeout(timeoutId);
+                githubImage.src = endpoint;
+                loadingMsg.style.display = 'none';
+                githubArea.style.display = 'block';
+            };
+            
+            img.onerror = function() {
+                clearTimeout(timeoutId);
+                currentEndpointIndex++;
+                tryLoadGitHubStats();
+            };
+            
+            img.src = endpoint;
+        }
+        
+        function showExperienceArea() {
+            loadingMsg.style.display = 'none';
+            experienceArea.style.display = 'block';
+        }
+    });
+    </script>
+</body>
+</html>
